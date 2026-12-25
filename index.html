@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#2a0a14">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Poker">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<title>Poker casino giả lập</title>
+<meta name="claude:search" content="Game giả lập poker No-Limit Hold'em bàn 9 người trong casino, chọn cash game hoặc tournament với nhiều mức buy-in và nhiều casino. Người chơi AI đến, đi, nghỉ hút thuốc, nút dealer xoay đúng luật, bài chia ngẫu nhiên. Bàn nỉ xanh, lá bài, chip và nhật ký từng hand. Còn gọi là poker simulator, Texas Hold'em, live poker.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="loading" class="loading" role="status"><div class="spin"></div><p>Đang tải dữ liệu người chơi…</p></div>
+
+<div id="accounts" class="hidden">
+  <header class="lhead">
+    <div>
+      <h1>Poker room giả lập</h1>
+      <p>Chọn người chơi. Mỗi người có bankroll riêng, thua hết là bể, không nạp lại được.</p>
+    </div>
+  </header>
+  <div class="agrid">
+    <section>
+      <h2>Người chơi</h2>
+      <div id="accList" class="acclist"></div>
+      <p class="fine syncnote"></p>
+    </section>
+    <section class="newacc">
+      <h2>Tạo người chơi mới</h2>
+      <label class="fld"><span>Tên người chơi</span><input id="naName" type="text" maxlength="20" autocomplete="off" placeholder="Ví dụ: Lan"></label>
+      <div class="fld"><span>Bankroll khởi điểm</span>
+        <div id="naPresets" class="presets">
+          <button data-v="1000" aria-pressed="false">$1,000</button><button data-v="5000" aria-pressed="false">$5,000</button><button data-v="10000" aria-pressed="false">$10,000</button><button data-v="25000" aria-pressed="false">$25,000</button><button data-v="100000" aria-pressed="false">$100,000</button>
+        </div>
+        <input id="naBank" type="number" min="100" max="1000000" step="100" value="10000" aria-label="Bankroll khởi điểm">
+      </div>
+      <p id="naErr" class="err" role="alert"></p>
+      <button id="naCreate" class="go">Tạo và vào sảnh</button>
+      <p class="fine">Bankroll chỉ được nạp một lần khi tạo người chơi. Khi không còn đủ tiền vào bàn hay giải rẻ nhất, người chơi đó bị khoá vĩnh viễn.</p>
+    </section>
+  </div>
+</div>
+
+<div id="lobby" class="hidden">
+  <header class="lhead">
+    <div>
+      <h1>Poker room giả lập</h1>
+      <p>No-Limit Hold'em, bàn 9 người, chơi như ngoài casino</p>
+    </div>
+    <div class="bank"><span class="who">Người chơi <b id="accName"></b></span><span class="bk">Bankroll <b id="bankroll">$0</b></span><button id="switchAcc" class="ghost">Đổi người chơi</button></div>
+  </header>
+  <div class="lgrid">
+    <section>
+      <h2>Chọn casino</h2>
+      <div id="casinoList" class="casinos"></div>
+      <div class="modes"><button id="modeCash" class="on">Cash game</button><button id="modeTour">Tournament</button></div>
+      <div id="gameList" class="games"></div>
+      <p class="fine">Mức blind, buy-in, rake và cơ cấu giải là thiết lập mô phỏng, không phải thông tin chính thức của casino nào. Trò chơi không liên kết với các casino được nhắc tên. Tiền trong game là tiền ảo.</p>
+    </section>
+    <section>
+      <div class="mini">
+        <div class="f">
+          <div class="cards" id="pvCards"></div>
+          <h3 id="pvName">NagaWorld</h3>
+          <p id="pvCity">Phnom Penh, Campuchia</p>
+        </div>
+      </div>
+      <p class="pv-note" id="pvNote"></p>
+      <p class="pv-sel" id="pvSel"></p>
+      <div class="lstats" id="lstats"></div>
+      <h2 class="sub">Đối thủ quen mặt</h2>
+      <div id="regs" class="regs"></div>
+      <p class="fine syncnote"></p>
+    </section>
+  </div>
+</div>
+
+<div id="game" class="hidden">
+  <header class="ghead">
+    <button id="btnLeave" class="ghost">Rời bàn</button>
+    <div class="gtitle"><b id="gName">NagaWorld</b><span id="gSub">NLH $1-3</span></div>
+    <div id="gInfo" class="ginfo"></div>
+    <div class="gctl">
+      <select id="speed" aria-label="Tốc độ">
+        <option value="real">Tốc độ như thật</option>
+        <option value="normal">Tốc độ vừa</option>
+        <option value="fast">Nhanh</option>
+        <option value="turbo">Rất nhanh</option>
+      </select>
+      <label class="chk"><input type="checkbox" id="ffFold"> Tua khi đã fold</label>
+      <button id="btnPause">Tạm dừng</button>
+    </div>
+  </header>
+  <div class="gmain">
+    <div>
+      <div id="table" class="table">
+        <div class="rail"><div class="felt"><div class="center"><div id="feltText" class="felttext"></div><div id="pot" class="pot"></div><div id="board" class="board"></div></div></div></div>
+        <div id="seats"></div>
+      </div>
+      <div id="actionBar" class="actionbar"></div>
+    </div>
+    <aside class="side">
+      <div class="tabs"><button data-tab="log" class="on">Diễn biến</button><button data-tab="hist">Hand của bạn</button><button data-tab="info">Thông tin</button></div>
+      <div id="tab-log" class="tabp"><div id="log" class="log"></div></div>
+      <div id="tab-hist" class="tabp hidden"><div id="hist"></div></div>
+      <div id="tab-info" class="tabp hidden info"><div id="info"></div></div>
+    </aside>
+  </div>
+</div>
+
+<div id="modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <div class="mbox"><h3 id="mTitle"></h3><div id="mBody"></div><div id="mBtns" class="mbtns"></div></div>
+</div>
+
+<script src="engine.js"></script>
+<script src="world.js"></script>
+<script src="app.js"></script>
+<script>
+// Cho chơi khi mất mạng và xin trình duyệt giữ dữ liệu lâu dài
+if ('serviceWorker' in navigator && window.isSecureContext) addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => { }); });
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => { });
+</script>
+</body>
+</html>
