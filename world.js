@@ -390,8 +390,13 @@ function createCash(casino, stake, buyin, clock) {
     button: -1, handNo: 0, clock, waitlist: 0, dealer: pick(casino.dealers), dealerSince: clock, rakeTotal: 0,
     tableNo: 1 + rint(14), fmt: fmtUSD, heroStraddle: false, heroShowAll: false
   };
-  const hour = Math.floor(clock / 60) % 24;
-  const others = clamp(Math.round(busyness(hour) * 7 + rnd() * 2.5 - 1), 1, 8);
+  // Phòng poker chỉ mở bàn khi đủ khách, giờ vắng thì ít bàn chứ bàn đang chạy vẫn gần kín:
+  // tối thường kín 9/9 và có danh sách chờ, buổi sáng hay trống 1–3 ghế
+  const busy = busyness(Math.floor(clock / 60) % 24), tri = rnd() + rnd() - 1;
+  // Giờ vắng, thỉnh thoảng được xếp vào bàn vừa mở: đầu ván chỉ 5–6 người rồi đông dần
+  const fresh = busy < 0.7 && rnd() < 0.12;
+  const others = fresh ? 4 + rint(2) : clamp(Math.round(6 + 2.2 * busy + tri * 1.6), 4, 8);
+  if (busy >= 0.7) T.waitlist = rint(1 + Math.round(busy * 4));
   const idx = shuffleArr([0, 1, 2, 3, 4, 5, 6, 7, 8]);
   for (let i = 0; i < others; i++) {
     const p = joinCash(T, true);
@@ -432,11 +437,21 @@ function cashBetween(T) {
     }
   }
   const empty = []; for (let s = 0; s < 9; s++) if (!S[s]) empty.push(s);
-  const rate = 0.04 + 0.11 * busyness(hour);
-  if (empty.length) {
+  const rate = 0.06 + 0.2 * busyness(hour); // khả năng có khách vãng lai ngồi vào sau mỗi hand
+  if (empty.length >= 4 && rnd() < 0.35) {
+    // Bàn còn 5 người trở xuống: floor đóng một bàn vắng khác và chuyển người sang cho đủ
+    const n = Math.min(empty.length - 1, 2 + rint(3));
+    say(`Floor đóng một bàn vắng, chuyển ${n} người chơi sang bàn này.`, 'floor');
+    for (let i = 0; i < n; i++) {
+      const s = empty.splice(rint(empty.length), 1)[0];
+      const p = joinCash(T, true);
+      S[s] = p;
+      say(`${p.name} chuyển từ bàn khác sang ghế ${s + 1}, mang theo ${T.fmt(p.stack)}.`);
+    }
+  } else if (empty.length) {
     let n = 0;
     if (T.waitlist > 0) { n = Math.min(T.waitlist, empty.length); T.waitlist -= n; }
-    else if (rnd() < rate * (empty.length / 4 + 0.5)) n = 1;
+    else if (rnd() < rate * Math.min(1.6, 0.6 + empty.length * 0.25)) n = 1;
     for (let i = 0; i < n; i++) {
       const s = empty.splice(rint(empty.length), 1)[0];
       const p = joinCash(T, false);

@@ -1,5 +1,5 @@
 // Bản đã tải được giữ lại để chơi khi mất mạng. Có mạng thì luôn lấy bản mới nhất.
-const V = 'poker-b1fba8cc9c', FONTS = 'poker-fonts';
+const V = 'poker-a7d7529985', FONTS = 'poker-fonts';
 const CORE = ['./', 'index.html', 'style.css', 'engine.js', 'world.js', 'app.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(V).then(c => c.addAll(CORE)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V && k !== FONTS).map(k => caches.delete(k)))).then(() => self.clients.claim())));
