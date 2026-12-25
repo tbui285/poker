@@ -7,7 +7,7 @@ const KEY = 'poker-sim-v2', KEY_OLD = 'poker-sim-v1', KEY_W = 'poker-sim-world-v
 const SPEED = { real: 1, normal: 0.55, fast: 0.25, turbo: 0.06 };
 const money = fmtUSD;
 // Mỗi người chơi (tài khoản) có bankroll riêng, chỉ nạp một lần lúc tạo. Bể bankroll là khoá luôn.
-const S = { cur: '', accounts: [], gone: {}, rev: 0, set: { speed: 'normal', ff: true, casino: 'naga', mode: 'cash' } };
+const S = { cur: '', accounts: [], gone: {}, rev: 0, set: { speed: 'normal', ff: true, casino: 'naga', mode: 'cash', music: true, sfx: true, mvol: 0.5, svol: 0.7 } };
 let A = null, G = null, modalOpen = false;
 const MIN_ENTRY = Math.min(...CASINOS.map(c => Math.min(...c.cash.map(s => s.min), ...c.tours.map(t => t.buy + t.fee))));
 const blankStats = () => ({ hands: 0, net: 0, sessions: 0, tours: 0, cashes: 0, tourNet: 0, best: '', bestP: 0 });
@@ -213,9 +213,10 @@ const signed = (n, f) => (n > 0 ? '+' : '') + f(n);
 const dur = m => { m = Math.max(0, Math.round(m)); return (m >= 60 ? Math.floor(m / 60) + ' giờ ' : '') + (m % 60) + ' phút'; };
 
 /* ---------- Modal ---------- */
-function modal(title, body, btns) {
+function modal(title, body, btns, wide) {
   return new Promise(res => {
     modalOpen = true;
+    $('modal').querySelector('.mbox').classList.toggle('wide', !!wide);
     $('mTitle').textContent = title; $('mBody').innerHTML = body;
     const bx = $('mBtns'); bx.innerHTML = '';
     btns.forEach(b => {
@@ -225,7 +226,8 @@ function modal(title, body, btns) {
       bx.appendChild(e);
     });
     $('modal').classList.remove('hidden');
-    const f = [...bx.querySelectorAll('button:not(:disabled)')].pop(); if (f) f.focus();
+    const f = [...bx.querySelectorAll('button:not(:disabled)')].pop(); if (f) f.focus({ preventScroll: true });
+    $('modal').querySelector('.mbox').scrollTop = 0;
   });
 }
 function buyRow(min, max, step, val) {
@@ -352,6 +354,8 @@ function renderLobby() {
     [st.hands.toLocaleString('en-US'), 'hand cash đã chơi'], [signed(st.net, money), 'lãi/lỗ cash game'],
     [st.tours, 'giải đã chơi'], [st.cashes, 'lần vào tiền'], [signed(st.tourNet, money), 'lãi/lỗ giải đấu'], [st.best || '–', 'thành tích giải tốt nhất']
   ].map(([a, b]) => `<div><b>${esc(String(a))}</b><span>${b}</span></div>`).join('');
+  const an = A.ana ? A.ana.n : 0;
+  $('btnAna').innerHTML = `<b>Phân tích lối chơi của bạn</b><span>${an ? an.toLocaleString('en-US') + ' hand đã ghi nhận' : 'Chưa có hand nào'}</span>`;
   renderRegs();
 }
 $('casinoList').addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (!b) return; S.set.casino = b.dataset.c; save(); renderLobby(); });
@@ -566,6 +570,27 @@ function onEmit(kind, text, cls) {
   if (kind === 'turn' || kind === 'end' || kind === 'start' || kind === 'deal' || kind === 'act') renderBar();
   const hero = T.seats[T.heroSeat];
   if (hero && hero.stack !== G.liveStack) setLive(); // chip của bạn vừa đổi: ghi lại ngay
+  try { sfxFor(kind, T, h); } catch (e) { }
+}
+// Tiếng cho từng việc trên bàn. Khi đang tua rất nhanh chỉ giữ tiếng của bạn và tiếng thắng pot cho đỡ ồn
+function sfxFor(kind, T, h) {
+  if (!h) return;
+  const hs = T.heroSeat, mine = !!(h.inHand[hs] && h.pid && T.seats[hs] && h.pid[hs] === T.seats[hs].id);
+  const fast = (SPEED[S.set.speed] || 0.55) * (S.set.ff && heroIdle() ? 0.3 : 1) < 0.1;
+  if (kind === 'turn') { if (mine && h.toAct === hs && !G.preCF && !G.leave) SND.play('turn'); return; }
+  if (kind === 'win') { SND.play(mine && h.won && h.won[hs] > 0 ? 'heroWin' : 'win'); return; }
+  if (kind === 'act') {
+    const x = h.acts && h.acts[h.acts.length - 1];
+    if (!x || (fast && x.s !== hs)) return;
+    SND.play(x.allin ? 'allin' : x.t === 'raise' ? 'bet' : x.t);
+    return;
+  }
+  if (fast) return;
+  if (kind === 'start') SND.play('shuffle');
+  else if (kind === 'deal') SND.play('deal', (h.dealt ? h.dealt.length : 6) * 2);
+  else if (kind === 'street') SND.play('flip', h.street === 1 ? 3 : 1);
+  else if (kind === 'post') SND.play('post');
+  else if (kind === 'collect') SND.play('collect');
 }
 function afterHand(h) {
   const T = G.T, hs = T.heroSeat, hero = T.seats[hs];
@@ -573,11 +598,13 @@ function afterHand(h) {
   const net = hero.stack - h.start[hs], s = G.sess;
   s.hands++; if (h.vpip[hs]) s.vpip++; if (h.pfr[hs]) s.pfr++;
   if (net > s.big) s.big = net;
-  if (T.mode === 'cash') { A.stats.hands++; save(); }
+  if (T.mode === 'cash') A.stats.hands++;
   let res;
   if (h.heroFold !== undefined) res = 'Fold ' + ['preflop', 'ở flop', 'ở turn', 'ở river'][h.heroFold];
   else if (h.sc && h.sc[hs] >= 0) res = (h.won[hs] > 0 ? 'Thắng' : 'Thua') + ' khi lật bài · ' + handName(h.sc[hs]);
   else res = h.won[hs] > 0 ? 'Thắng, đối thủ bỏ bài' : 'Thua';
+  try { coachRecord(A, T, h, res, T.mode === 'cash' ? `${T.casino.name} ${stakeLabel(T.stake)}` : T.tour.def.name); } catch (e) { console.error(e); }
+  save(); renderAna();
   G.hist.unshift({ no: h.no, pos: h.pos[hs], cards: h.hole[hs].slice(), board: h.board.slice(), net, res, lines: h.lines.slice() });
   if (G.hist.length > 150) G.hist.pop();
   renderHist();
@@ -841,11 +868,44 @@ function renderInfo() {
 }
 function showTab(t) {
   document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
-  ['log', 'hist', 'info'].forEach(x => $('tab-' + x).classList.toggle('hidden', x !== t));
+  ['log', 'hist', 'info', 'ana'].forEach(x => $('tab-' + x).classList.toggle('hidden', x !== t));
   if (t === 'info') renderInfo();
+  if (t === 'ana') renderAna();
   if (t === 'log') { const box = $('tab-log'); box.scrollTop = box.scrollHeight; }
 }
 document.querySelector('.tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) showTab(b.dataset.tab); });
+// Tab Phân tích: vẽ lại sau mỗi hand, giữ nguyên phần giải thích đang mở
+function renderAna() {
+  if (!G || !A || $('tab-ana').classList.contains('hidden')) return;
+  const g = $('ana').querySelector('details'), open = !!(g && g.open);
+  $('ana').innerHTML = coachHTML(A.ana, null);
+  if (open) $('ana').querySelector('details').open = true;
+}
+$('btnAna').addEventListener('click', () => { if (A) modal('Phân tích lối chơi', coachHTML(A.ana, A.name), [{ label: 'Đóng', value: 1, cls: 'go' }], true); });
+
+/* ---------- Âm thanh ---------- */
+function applySnd() {
+  SND.set({ music: S.set.music, sfx: S.set.sfx, mvol: S.set.mvol, svol: S.set.svol });
+  const off = !S.set.music && !S.set.sfx;
+  document.querySelectorAll('.snd').forEach(b => { b.classList.toggle('off', off); b.setAttribute('aria-label', off ? 'Âm thanh đang tắt' : 'Âm thanh'); });
+}
+// Trình duyệt chỉ cho phát tiếng sau khi bạn chạm hoặc bấm vào trang
+['pointerdown', 'touchend', 'click', 'keydown'].forEach(ev => document.addEventListener(ev, () => SND.unlock(), { capture: true, passive: true }));
+async function soundDialog() {
+  if (!SND.supported) { await modal('Âm thanh', '<p>Trình duyệt này không phát được âm thanh của game.</p>', [{ label: 'Đóng', value: 1, cls: 'go' }]); return; }
+  const v = S.set, p = modal('Âm thanh', `<div class="sndset">
+    <label class="chk"><input type="checkbox" id="sMusic"${v.music ? ' checked' : ''}> Nhạc nền</label>
+    <input type="range" id="sMVol" min="0" max="1" step="0.05" value="${v.mvol}" aria-label="Âm lượng nhạc nền">
+    <label class="chk"><input type="checkbox" id="sSfx"${v.sfx ? ' checked' : ''}> Tiếng chia bài, cược, thắng pot</label>
+    <input type="range" id="sSVol" min="0" max="1" step="0.05" value="${v.svol}" aria-label="Âm lượng tiếng trên bàn">
+    <p class="fine">Nhạc và tiếng đều do game tự tạo, không cần mạng. Trên iPhone, nếu đang gạt nút im lặng thì sẽ không nghe tiếng.</p></div>`,
+    [{ label: 'Xong', value: 1, cls: 'go' }]);
+  const upd = () => { if (!$('sMusic')) return; v.music = $('sMusic').checked; v.sfx = $('sSfx').checked; v.mvol = +$('sMVol').value; v.svol = +$('sSVol').value; applySnd(); };
+  ['sMusic', 'sSfx', 'sMVol', 'sSVol'].forEach(id => { $(id).addEventListener('input', upd); $(id).addEventListener('change', upd); });
+  $('sSVol').addEventListener('change', () => SND.play('call'));
+  await p; save();
+}
+document.querySelectorAll('.snd').forEach(b => b.addEventListener('click', soundDialog));
 
 /* ---------- Điều khiển đầu trang ---------- */
 $('speed').addEventListener('change', e => { S.set.speed = e.target.value; save(); });
@@ -902,6 +962,7 @@ async function resumeTour(L) {
 }
 async function boot(d) {
   loadAll(d || {});
+  applySnd();
   setSyncNote('local');
   // Chờ dữ liệu trên tài khoản Claude (tối đa 9 giây) để không chơi nhầm bản cũ của máy này
   await Promise.race([initSync(), new Promise(r => setTimeout(r, 9000))]);

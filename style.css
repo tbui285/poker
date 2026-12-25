@@ -165,7 +165,7 @@ input[type=text]{font:inherit;font-size:16px;background:var(--panel2);color:var(
 .side{background:var(--panel);border:1px solid var(--line);border-radius:16px;display:flex;flex-direction:column;max-height:calc(100vh - 86px);position:sticky;top:10px;overflow:hidden}
 @media(max-width:1000px){.side{position:static;max-height:460px}}
 .tabs{display:flex;border-bottom:1px solid var(--line)}
-.tabs button{flex:1;border:0;border-radius:0;background:none;color:var(--mute)}
+.tabs button{flex:1 1 auto;border:0;border-radius:0;background:none;color:var(--mute);padding:9px 8px;white-space:nowrap;font-size:14px}
 .tabs button.on{color:var(--ink);box-shadow:inset 0 -2px var(--gold)}
 .tabp{overflow:auto;padding:8px 12px 12px;flex:1}
 .log div{font-size:13px;padding:3px 0;border-bottom:1px solid rgba(255,255,255,.04)}
@@ -195,6 +195,53 @@ input[type=text]{font:inherit;font-size:16px;background:var(--panel2);color:var(
 .big{font:700 34px "Barlow Condensed",sans-serif;color:var(--gold)}
 .buyrow{display:flex;gap:10px;align-items:center;margin-top:8px}
 .buyrow input[type=range]{flex:1}
+/* ---------- Âm thanh ---------- */
+.snd{display:inline-flex;align-items:center;justify-content:center;min-width:44px;padding:6px 10px}
+.snd .x{display:none}.snd.off .x{display:inline}.snd.off .w{display:none}.snd.off{color:var(--mute)}
+.sndset{display:flex;flex-direction:column;gap:2px}
+.sndset input[type=range]{width:100%;margin-bottom:8px}
+/* ---------- Phân tích lối chơi ---------- */
+.mbox.wide{max-width:760px}
+.anabtn{margin-top:12px;width:100%;display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;background:var(--panel);border-color:rgba(242,197,82,.45);padding:12px 16px}
+.anabtn b{font:700 21px "Barlow Condensed",sans-serif;color:var(--gold)}
+.anabtn span{color:var(--mute);font-size:13px}
+.coach h3{font-size:19px;margin:16px 0 6px}
+.ch-top{display:flex;gap:8px;flex-wrap:wrap}
+.ch-top div{flex:1 1 120px;background:var(--panel2);border-radius:12px;padding:8px 12px}
+.ch-top b{display:block;font:700 26px "Barlow Condensed",sans-serif}
+.ch-top span{color:var(--mute);font-size:13px}
+.ch-note{background:rgba(242,197,82,.1);border:1px solid rgba(242,197,82,.3);border-radius:10px;padding:8px 10px;font-size:14px;margin:10px 0 0}
+.leaks{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:10px;font-size:14px}
+.leaks li::marker{color:var(--gold);font-weight:700}
+.leaks b{display:block;font-size:15px;color:#ffb3b8}
+.leaks span{display:block;font-size:13px;color:var(--gold)}
+.leaks p{margin:2px 0 0}
+.goods{display:flex;flex-wrap:wrap;gap:6px;margin:0}
+.goods span{background:rgba(134,240,179,.12);color:#86f0b3;border-radius:8px;padding:3px 8px;font-size:13px}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:8px}
+.mgrid .m{background:var(--panel2);border-radius:10px;padding:7px 10px 9px;display:flex;flex-direction:column}
+.mgrid .m span{font-size:13px;color:var(--mute)}
+.mgrid .m b{font:700 22px "Barlow Condensed",sans-serif;line-height:1.15}
+.mgrid .m i{font-style:normal;font-size:12px;color:var(--mute)}
+.mgrid .m.low b,.mgrid .m.high b{color:#ff8a8f}.mgrid .m.ok b{color:#86f0b3}.mgrid .m.few b{color:var(--mute)}
+.gauge{position:relative;height:6px;border-radius:3px;background:rgba(255,255,255,.1);margin-top:6px}
+.gauge em{position:absolute;top:0;bottom:0;background:rgba(134,240,179,.4);border-radius:3px}
+.gauge s{position:absolute;top:-3px;width:4px;height:12px;margin-left:-2px;border-radius:2px;background:var(--ink)}
+.m.low .gauge s,.m.high .gauge s{background:#ff8a8f}
+.posrows{display:flex;flex-direction:column;gap:7px}
+.posrows>div{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 42px;gap:8px;align-items:center;font-size:14px}
+.posrows span i{display:block;font-style:normal;font-size:12px;color:var(--mute)}
+.pbar{position:relative;height:10px;background:rgba(255,255,255,.07);border-radius:5px}
+.pbar::after{content:'';position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:rgba(255,255,255,.35)}
+.pbar em{position:absolute;top:0;bottom:0;border-radius:5px}
+.pbar em.up{background:#4fc985}.pbar em.dn{background:var(--red)}
+.posrows b{text-align:right;font:700 17px "Barlow Condensed",sans-serif}
+.worst{display:flex;flex-direction:column;gap:6px}
+.worst>div{background:var(--panel2);border-radius:10px;padding:7px 10px;font-size:13px;display:flex;flex-direction:column;gap:1px}
+.worst b{font:700 18px "Barlow Condensed",sans-serif}
+.gloss{margin-top:14px;font-size:13px}
+.gloss summary{cursor:pointer;color:var(--gold);padding:8px 0}
+.gloss p{margin:6px 0}
 @media(max-width:640px){
   .seat{width:76px}.seat.hero{width:104px}
   .ava{display:none}.plate{grid-template-columns:minmax(0,1fr);padding:3px 6px}
@@ -234,6 +281,8 @@ input[type=text]{font:inherit;font-size:16px;background:var(--panel2);color:var(
   .ginfo>*{flex:none}
   .ginfo::-webkit-scrollbar{display:none}
   .ghead label.chk{order:6;min-height:32px;white-space:nowrap}
+  #btnSnd{order:7;min-height:34px;min-width:40px;padding:4px 8px}
+  .tabs button{padding:8px 4px;font-size:14px}
   .gmain{padding:4px 6px 12px;gap:10px}
   .table{aspect-ratio:1;width:min(100%,max(300px,calc(100dvh - 330px)));margin:34px auto 44px}
   .actionbar{position:sticky;bottom:0;z-index:20;background:rgba(27,8,14,.97);box-shadow:0 -10px 28px rgba(0,0,0,.55)}

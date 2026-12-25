@@ -319,6 +319,13 @@ function postAnte(T, s, amt) {
 function applyAction(T, s, a) {
   const h = T.hand, p = T.seats[s]; h.actions++;
   const pre = h.street === 0, cls = p.isHero ? 'hero' : 'act';
+  // Ghi lại bối cảnh từng hành động (trước khi đổi trạng thái) để phân tích lối chơi và phát âm thanh
+  (h.acts || (h.acts = [])).push({
+    s, st: h.street, t: a.type, rc: h.raiseCount, lim: h.limpers, facing: h.currentBet > h.bet[s],
+    pfa: h.pfAgg, lag: h.lastAgg, las: h.lastAggStreet,
+    amt: a.type === 'call' ? Math.min(h.currentBet - h.bet[s], p.stack) : a.type === 'raise' ? a.to : 0,
+    allin: a.type === 'raise' ? a.to >= h.bet[s] + p.stack : a.type === 'call' ? h.currentBet - h.bet[s] >= p.stack : false
+  });
   if (!pre && h.ps) { // thống kê sau flop để người khác quan sát
     const q = h.ps[s], facing = h.currentBet > h.bet[s];
     if (facing) q.fb++;

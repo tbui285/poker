@@ -57,7 +57,7 @@
       <h1>Poker room giả lập</h1>
       <p>No-Limit Hold'em, bàn 9 người, chơi như ngoài casino</p>
     </div>
-    <div class="bank"><span class="who">Người chơi <b id="accName"></b></span><span class="bk">Bankroll <b id="bankroll">$0</b></span><button id="switchAcc" class="ghost">Đổi người chơi</button></div>
+    <div class="bank"><span class="who">Người chơi <b id="accName"></b></span><span class="bk">Bankroll <b id="bankroll">$0</b></span><button class="snd ghost" type="button" aria-label="Âm thanh" title="Âm thanh"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path class="w" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="x" d="M15.5 9l6 6M21.5 9l-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><button id="switchAcc" class="ghost">Đổi người chơi</button></div>
   </header>
   <div class="lgrid">
     <section>
@@ -78,6 +78,7 @@
       <p class="pv-note" id="pvNote"></p>
       <p class="pv-sel" id="pvSel"></p>
       <div class="lstats" id="lstats"></div>
+      <button id="btnAna" class="anabtn" type="button"></button>
       <h2 class="sub">Đối thủ quen mặt</h2>
       <div id="regs" class="regs"></div>
       <p class="fine syncnote"></p>
@@ -99,6 +100,7 @@
       </select>
       <label class="chk"><input type="checkbox" id="ffFold"> Tua khi đã fold</label>
       <button id="btnPause">Tạm dừng</button>
+      <button id="btnSnd" class="snd" type="button" aria-label="Âm thanh" title="Âm thanh"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path class="w" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="x" d="M15.5 9l6 6M21.5 9l-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
     </div>
   </header>
   <div class="gmain">
@@ -110,10 +112,11 @@
       <div id="actionBar" class="actionbar"></div>
     </div>
     <aside class="side">
-      <div class="tabs"><button data-tab="log" class="on">Diễn biến</button><button data-tab="hist">Hand của bạn</button><button data-tab="info">Thông tin</button></div>
+      <div class="tabs"><button data-tab="log" class="on">Diễn biến</button><button data-tab="hist">Hand của bạn</button><button data-tab="info">Thông tin</button><button data-tab="ana">Phân tích</button></div>
       <div id="tab-log" class="tabp"><div id="log" class="log"></div></div>
       <div id="tab-hist" class="tabp hidden"><div id="hist"></div></div>
       <div id="tab-info" class="tabp hidden info"><div id="info"></div></div>
+      <div id="tab-ana" class="tabp hidden"><div id="ana"></div></div>
     </aside>
   </div>
 </div>
@@ -124,6 +127,8 @@
 
 <script src="engine.js"></script>
 <script src="world.js"></script>
+<script src="sound.js"></script>
+<script src="coach.js"></script>
 <script src="app.js"></script>
 <script>
 // Cho chơi khi mất mạng và xin trình duyệt giữ dữ liệu lâu dài
